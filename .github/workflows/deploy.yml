@@ -98,7 +98,7 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          IMAGE_NAME: ${{ steps.mage.outputs.name }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$DEPLOY_PATH"
