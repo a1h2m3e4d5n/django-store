@@ -28,7 +28,7 @@ docker compose exec web python manage.py createsuperuser
 
 يتطلب مسار النشر خادم Linux متصلًا بالإنترنت عليه Docker وملحق Compose، مع فتح المنفذين 80 و443 في الجدار الناري. وجّه سجلات DNS للنطاق إلى عنوان الخادم. يشغّل `docker-compose.production.yml` التطبيق وقاعدة PostgreSQL وCaddy؛ يتولى Caddy إصدار HTTPS وتجديده تلقائيًا عند صحة DNS وإمكانية الوصول إلى الخادم على المنافذ اللازمة.
 
-أنشئ على الخادم مجلدًا للنشر، مثل `/opt/pythonproject17`، وانسخ إليه `docker-compose.production.yml` و`Caddyfile`. أنشئ ملف `/opt/pythonproject17/.env` يدويًا. لا تنسخ ملف `.env` المحلي من جهاز المطور. أضف على الأقل القيم التالية مع استبدال كل قيمة بمعلومة حقيقية:
+أنشئ على الخادم مجلدًا للنشر، مثل `/opt/django-store`، وانسخ إليه `docker-compose.production.yml` و`Caddyfile`. أنشئ ملف `/opt/django-store/.env` يدويًا. لا تنسخ ملف `.env` المحلي من جهاز المطور. أضف على الأقل القيم التالية مع استبدال كل قيمة بمعلومة حقيقية:
 
 ```dotenv
 DJANGO_ENV=production
@@ -57,7 +57,7 @@ DEFAULT_FROM_EMAIL=
 python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
 ```
 
-تأكد أن النطاقات في `DJANGO_ALLOWED_HOSTS` بلا `https://`، وأن `DJANGO_CSRF_TRUSTED_ORIGINS` تتضمن البروتوكول. اجعل `.env` مقروءًا من حساب النشر فقط، مثلًا `chmod 600 /opt/pythonproject17/.env`.
+تأكد أن النطاقات في `DJANGO_ALLOWED_HOSTS` بلا `https://`، وأن `DJANGO_CSRF_TRUSTED_ORIGINS` تتضمن البروتوكول. اجعل `.env` مقروءًا من حساب النشر فقط، مثلًا `chmod 600 /opt/django-store/.env`.
 
 ## إعداد النشر التلقائي
 
@@ -71,7 +71,7 @@ python -c 'from django.core.management.utils import get_random_secret_key; print
 | `DEPLOY_USER` | مستخدم SSH مخصص للنشر ومخوّل بتشغيل Docker Compose |
 | `DEPLOY_SSH_KEY` | المفتاح الخاص الذي يقابله مفتاح عام مثبت في `authorized_keys` لذلك المستخدم |
 | `DEPLOY_KNOWN_HOSTS` | سطر/أسطر بصمة SSH للخادم التي تحققت منها مسبقًا عبر قناة موثوقة |
-| `DEPLOY_PATH` | مجلد النشر على الخادم، مثل `/opt/pythonproject17` |
+| `DEPLOY_PATH` | مجلد النشر على الخادم، مثل `/opt/django-store` |
 | `DEPLOY_PORT` | اختياري؛ منفذ SSH، والافتراضي 22 |
 
 اجعل حزمة GHCR **عامة** إذا كان الخادم سيسحب الصورة دون تسجيل دخول. إذا كانت خاصة، سجّل دخول Docker على الخادم إلى `ghcr.io` باستخدام حساب أو رمز وصول محدود الصلاحية بقراءة الحزم فقط، واختبر السحب يدويًا قبل أول نشر. لا تحفظ رمز GHCR في ملف المشروع أو في سجل الأوامر. يلزم أن يكون الفرع الافتراضي في إعدادات المستودع هو `main` أو تعديل اسم الفرع في workflow.

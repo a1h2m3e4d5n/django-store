@@ -536,7 +536,7 @@ def book_detail(request, book_id):
         'suggested_books': suggested_books,
         'detail_categories': detail_categories,
         'book_reviews': book_reviews,  # التقييمات الممررة لصفحة العرض
-        'category_icon': cat.icon_class,  # 👈 [تعديل] إضافة هذا السطر لتمرير الأيقونة
+        'category_icon': current_cat_setting.icon_class if current_cat_setting else '',
         'dynamic_layout': dynamic_layout,  # تم الإضافة هنا
     })
 

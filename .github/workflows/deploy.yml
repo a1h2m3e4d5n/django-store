@@ -98,7 +98,7 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_NAME: ${{ steps.mage.outputs.name }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$DEPLOY_PATH"
@@ -106,4 +106,4 @@ jobs:
           ssh -i ~/.ssh/deploy_key -p "$port" -o IdentitiesOnly=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
           scp -i ~/.ssh/deploy_key -P "$port" -o IdentitiesOnly=yes docker-compose.production.yml Caddyfile "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
           ssh -i ~/.ssh/deploy_key -p "$port" -o IdentitiesOnly=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && sed -i '/^DOCKER_IMAGE=/d' .env && printf 'DOCKER_IMAGE=%s:%s\\n' '$IMAGE_NAME' '$IMAGE_TAG' >> .env && docker compose --env-file .env -f docker-compose.production.yml pull && docker compose --env-file .env -f docker-compose.production.yml up -d --remove-orphans"
+            "cd '$DEPLOY_PATH' && test -f .env || { echo \"ERROR: $DEPLOY_PATH/.env is missing; create the production environment file first.\" >&2; exit 1; }; sed -i '/^DOCKER_IMAGE=/d' .env && printf 'DOCKER_IMAGE=%s:%s\\n' '$IMAGE_NAME' '$IMAGE_TAG' >> .env && docker compose --env-file .env -f docker-compose.production.yml pull && docker compose --env-file .env -f docker-compose.production.yml up -d --remove-orphans"
