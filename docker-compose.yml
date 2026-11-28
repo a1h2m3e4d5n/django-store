@@ -22,6 +22,7 @@ services:
     environment:
       DJANGO_ENV: ${DJANGO_ENV:-local}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DB_ENGINE: postgresql
       DB_NAME: ${DB_NAME:-store_db}
       DB_USER: ${DB_USER:-store_user}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}

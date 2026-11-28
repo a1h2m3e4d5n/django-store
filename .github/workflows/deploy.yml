@@ -31,6 +31,7 @@ jobs:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_ENGINE: postgresql
       DB_NAME: store_db
       DB_USER: store_user
       DB_PASSWORD: test-password
