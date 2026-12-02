@@ -16,8 +16,8 @@
     /* تنسيق العلامات (Badges) */
     .badge-container {
         position: absolute;
-        top: 10px;
-        right: 10px;
+        top: 1px;
+        right: 1px;
         display: flex;
         flex-direction: column;
         gap: 5px;
@@ -113,9 +113,7 @@
         <div class="card-body text-center p-1 d-flex flex-column justify-content-between">
             <div>
                 <!-- عرض أسماء كافة الأقسام بشكل مختصر -->
-                <span class="text-muted d-block mb-1" style="font-size: 10px;">
-                    {% for cat in book.categories.all %}{{ cat.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-                </span>
+
                 <h5 class="card-title fw-bold text-dark m-0 text-truncate-2" style="font-size: 13px !important; height: 2.4rem; line-height: 1.2rem; margin-bottom: 8px !important;" title="{{ book.title }}">{{ book.title }}</h5>
             </div>
 
