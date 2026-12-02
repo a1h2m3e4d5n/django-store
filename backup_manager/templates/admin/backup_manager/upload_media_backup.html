@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% trans "رفع نسخة احتياطية للصور والملفات" %}</h1>
+<p>{% trans "اختر ملف ZIP يحتوي على محتويات مجلد media. رفع الملف لا يستعيده تلقائياً؛ اختره لاحقاً واستخدم إجراء الاستعادة." %}</p>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="{% trans 'رفع وحفظ النسخة' %}" class="default">
+    <a href="../" class="button cancel-link">{% trans "إلغاء" %}</a>
+</form>
+{% endblock %}
