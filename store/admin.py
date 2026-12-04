@@ -47,7 +47,10 @@ class CategoryAdmin(admin.ModelAdmin):
             'description': 'النص الذي سيظهر فوق بطاقة الكتاب المرتبط بهذا القسم',
             'fields': ('badge_text', 'badge_color')
         }),
-        ('إعدادات الأقسام الذكية', {'fields': ('category_type', 'time_range', 'custom_days')}),
+        ('إعدادات الأقسام الذكية', {
+            'fields': ('category_type', 'latest_books_limit', 'time_range', 'custom_days'),
+            'description': 'عدد أحدث الكتب المعروضة يُطبق عند اختيار نوع القسم: أحدث الكتب المضافة.'
+        }),
         ('إعدادات العرض والظهور', {
             'fields': ('show_on_sidebar', 'show_on_homepage', 'show_on_detail', 'related_categories','include_related_books','include_related_deep'),
         }),

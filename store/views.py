@@ -53,10 +53,13 @@ def get_all_related_category_ids(category, include_self=True):
 # ==========================================
 # دالة مساعدة لجلب الكتب بناءً على نوع القسم (ذكية / يدوية)
 # ==========================================
-def get_books_for_category(category):
+def get_books_for_category(category, apply_limit=True):
     books = Book.objects.filter(is_visible=True)
     if category.category_type == 'latest':
-        return books.order_by('-created_at')
+        books = books.order_by('-created_at')
+        if apply_limit:
+            books = books[:category.latest_books_limit]
+        return books
     elif category.category_type == 'best_selling':
         now = timezone.now()
         start_date = None
@@ -138,29 +141,51 @@ def get_dynamic_layout(page_name, current_category=None, query=None):
                     'categories': categories
                 })
 
+
+
         elif block.block_type == 'book_slider':
+
             if block.source_category_for_books:
-                books = Book.objects.filter(categories=block.source_category_for_books, is_visible=True)
+
+                source_category = block.source_category_for_books
+
+                books = get_books_for_category(source_category, apply_limit=False)
+
                 if query:
                     books = books.filter(Q(title__icontains=query) | Q(description__icontains=query))
-                else:
-                    books = books[:12]
+
+                books_limit = source_category.latest_books_limit if source_category.category_type == 'latest' else 12
+
+                books = books[:books_limit]
 
                 if books.exists():
+
                     if block.title and block.title.strip():
+
                         slider_title = block.title.strip()
+
                     else:
+
                         slider_title = block.source_category_for_books.name
 
                     dynamic_layout.append({
+
                         'type': 'book_slider',
+
                         'title': slider_title,
+
                         'icon_class': block.icon_class,  # <-- تمرير الأيقونة هنا
+
                         'icon_color': block.icon_color,  # <-- تمرير اللون هنا
+
                         'category_id': block.source_category_for_books.id,
+
                         'category_icon': block.source_category_for_books.icon_class,
+
                         # 👈 [تعديل] إضافة هذا السطر لتمرير الأيقونة
+
                         'books': books
+
                     })
 
     return dynamic_layout
@@ -570,8 +595,10 @@ def new_home(request):
     sections_data = []
     for section in home_sections:
         section_books = get_books_for_category(section.category)
-        if query: section_books = section_books.filter(Q(title__icontains=query) | Q(description__icontains=query))
-        else: section_books = section_books[:8]
+        if query:
+            section_books = section_books.filter(Q(title__icontains=query) | Q(description__icontains=query))
+        else:
+            section_books = section_books[:8]
         sections_data.append({'name': section.name, 'category': section.category, 'books': section_books})
 
         # إضافة السطر أدناه فقط إلى الـ context قبل الـ render

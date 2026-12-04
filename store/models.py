@@ -163,6 +163,13 @@ class Category(models.Model):
                                   verbose_name="النطاق الزمني")
     custom_days = models.PositiveIntegerField(default=0, verbose_name="عدد الأيام المخصص")
 
+    latest_books_limit = models.PositiveIntegerField(
+        default=20,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        verbose_name="عدد أحدث الكتب المعروضة",
+        help_text="يُستخدم عند اختيار نوع القسم: أحدث الكتب المضافة. الحد المسموح من 1 إلى 100 كتاب."
+    )
+
     recommendation_source = models.CharField(
         max_length=10,
         choices=[('auto', 'تلقائي من نفس القسم'), ('custom', 'قسم مخصص')],
@@ -257,7 +264,7 @@ class Book(models.Model):
         for cat in dynamic_cats:
             if cat.category_type == 'latest':
                 latest_ids = Book.objects.filter(is_visible=True).order_by('-created_at').values_list('id', flat=True)[
-                             :20]
+                             :cat.latest_books_limit]
                 if self.id in latest_ids:
                     badges.append({'text': cat.badge_text, 'color': cat.badge_color})
 
